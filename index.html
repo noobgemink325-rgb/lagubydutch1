@@ -2,144 +2,94 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Radio Kamar: web lagu</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cari Lagu</title>
 <style>
-:root{--bg:#E9EEF7;--panel:#fff;--ink:#17233F;--mute:#5B6786;--line:#CBD5E8;--sun:#FFC83D;--teal:#12857A;--rose:#E2506A;
- box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101A33;--panel:#1A2747;--ink:#EEF2FB;--mute:#9AA7C7;--line:#2E3D66;--teal:#3CC5B6;--rose:#FF7B92}}
-:root[data-theme="dark"]{--bg:#101A33;--panel:#1A2747;--ink:#EEF2FB;--mute:#9AA7C7;--line:#2E3D66;--teal:#3CC5B6;--rose:#FF7B92}
+:root{--bg:#F1F4FA;--panel:#fff;--ink:#17233F;--mute:#5B6786;--line:#CBD5E8;--acc:#12857A}
+@media(prefers-color-scheme:dark){:root{--bg:#101A33;--panel:#1A2747;--ink:#EEF2FB;--mute:#9AA7C7;--line:#2E3D66;--acc:#3CC5B6}}
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "DM Sans",system-ui,sans-serif;min-height:100vh}
-main{max-width:920px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:28px;grid-template-columns:1fr}
-@media(min-width:800px){main{grid-template-columns:1fr 1fr;align-items:start;padding-top:56px}}
-h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;letter-spacing:-.02em}
-.player{background:var(--panel);border:2px solid var(--ink);border-radius:28px;padding:24px;box-shadow:8px 8px 0 var(--ink)}
-.disc{width:min(260px,70vw);aspect-ratio:1;margin:0 auto 20px;border-radius:50%;position:relative;
- background:repeating-radial-gradient(circle,#101626 0 3px,#1B2440 3px 5px);animation:spin 5s linear infinite;animation-play-state:paused}
-.disc.on{animation-play-state:running}
-.disc::before{content:"";position:absolute;inset:32%;border-radius:50%;background:var(--c,var(--sun))}
-.disc::after{content:"";position:absolute;inset:48.5%;border-radius:50%;background:#101626}
-.disc i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 40deg,rgba(255,255,255,.14) 50deg,transparent 70deg 200deg,rgba(255,255,255,.1) 215deg,transparent 235deg)}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.disc{animation:none}}
-#judul{font-size:30px;font-weight:800;line-height:1.1;text-align:center}
-#info{text-align:center;color:var(--mute);margin:4px 0 18px}
-.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
-.bar b{display:block;height:100%;width:0;background:var(--teal)}
-.time{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:6px 0 14px;font-variant-numeric:tabular-nums}
-.ctrl{display:flex;justify-content:center;align-items:center;gap:14px}
-button{font:inherit;color:inherit;cursor:pointer}
-.ctrl button{width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:var(--panel);font-size:20px}
-.ctrl button.main{width:72px;height:72px;background:var(--sun);color:#17233F;font-size:28px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
-.vol{display:flex;align-items:center;gap:10px;margin-top:20px;color:var(--mute)}
-.vol input{flex:1;accent-color:var(--teal)}
-h2{font-size:22px;margin-bottom:12px}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.lagu{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
-.lagu:hover{border-color:var(--ink)}
-.lagu[aria-current="true"]{border-color:var(--ink);box-shadow:4px 4px 0 var(--c)}
-.dot{width:40px;height:40px;border-radius:50%;background:var(--c);flex:none}
-.lagu strong{display:block;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:18px}
-.lagu span{color:var(--mute);font-size:14px}
-.catatan{color:var(--mute);font-size:14px;margin-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 120px}
+h1{margin:0 0 16px}
+form{display:flex;gap:8px;margin-bottom:20px}
+input{flex:1;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:inherit;font-size:16px}
+button,.btn{padding:10px 14px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:inherit;font:inherit;cursor:pointer;text-decoration:none;font-size:14px}
+form button{background:var(--acc);color:#fff;border-color:var(--acc);font-size:16px}
+#hasil{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px}
+.item.on{border-color:var(--acc)}
+.item img{width:64px;height:64px;border-radius:10px;flex:none;background:var(--line)}
+.info{flex:1;min-width:0}
+.info strong,.info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info span{color:var(--mute);font-size:14px}
+.aksi{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#pesan{color:var(--mute);text-align:center;padding:24px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:2px solid var(--line);padding:10px 16px}
+.bar div{max-width:720px;margin:0 auto}
+.bar p{margin:0 0 6px;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+audio{width:100%}
 </style>
 </head>
 <body>
 <main>
- <section class="player" aria-label="Pemutar">
-  <div class="disc" id="disc"><i></i></div>
-  <div id="judul" aria-live="polite">Pilih lagu</div>
-  <p id="info">Tekan putar untuk mulai</p>
-  <div class="bar"><b id="isi"></b></div>
-  <div class="time"><span id="t1">0:00</span><span id="t2">0:00</span></div>
-  <div class="ctrl">
-   <button id="prev" aria-label="Lagu sebelumnya">⏮</button>
-   <button id="play" class="main" aria-label="Putar">▶</button>
-   <button id="next" aria-label="Lagu berikutnya">⏭</button>
-  </div>
-  <label class="vol">🔈 <input id="vol" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume"></label>
- </section>
- <section>
-  <h2>Daftar lagu</h2>
-  <ul id="daftar"></ul>
-  <p class="catatan">Semua lagu dibuat langsung di browser lewat Web Audio, jadi tidak perlu file MP3. Ganti nada di bagian LAGU pada kode untuk bikin lagumu sendiri.</p>
- </section>
+ <h1>🎵 Cari Lagu</h1>
+ <form id="form">
+  <input id="q" placeholder="Judul lagu atau nama artis..." autocomplete="off" required>
+  <button type="submit">Cari</button>
+ </form>
+ <div id="pesan">Ketik judul lagu atau artis, lalu tekan Cari.</div>
+ <ul id="hasil"></ul>
 </main>
+<div class="bar"><div>
+ <p id="now">Belum ada lagu diputar (preview 30 detik)</p>
+ <audio id="audio" controls></audio>
+</div></div>
 <script>
-// "-" = tahan nada, "r" = diam. Satu token = setengah ketuk (eighth note).
-const LAGU=[
- {judul:"Senja di Jalan Pulang",info:"Pop santai · 92 BPM",bpm:92,wave:"triangle",c:"#FFC83D",
-  mel:"E4 - G4 - A4 - G4 - E4 - D4 - C4 - - - r - D4 - E4 - G4 - E4 - D4 - - - - - r -",
-  bas:"C3 - - - - - - - A2 - - - - - - - F2 - - - - - - - G2 - - - - - - -"},
- {judul:"Hujan Pagi",info:"Lo-fi pelan · 76 BPM",bpm:76,wave:"sine",c:"#6FB6FF",
-  mel:"A4 - - C5 - B4 - A4 - - E4 - - - r - F4 - A4 - C5 - - - B4 - - - G4 - - - r -",
-  bas:"A2 - - - - - - - F2 - - - - - - - D3 - - - - - - - E3 - - - - - - -"},
- {judul:"Lampu Kota",info:"Elektronik ceria · 120 BPM",bpm:120,wave:"square",c:"#E2506A",
-  mel:"C5 r C5 r G4 r A4 r C5 r C5 r E5 - D5 - B4 r B4 r G4 r A4 r B4 - D5 - C5 - - -",
-  bas:"C3 - C3 - C3 - C3 - A2 - A2 - A2 - A2 - F2 - F2 - F2 - F2 - G2 - G2 - G2 - G2 -"},
- {judul:"Ombak Kecil",info:"Akustik riang · 104 BPM",bpm:104,wave:"sawtooth",c:"#3CC5B6",
-  mel:"G4 A4 B4 - D5 - B4 - G4 A4 B4 - A4 - - - E4 G4 A4 - C5 - A4 - G4 - E4 - D4 - - -",
-  bas:"G2 - - - D3 - - - G2 - - - D3 - - - C3 - - - G3 - - - D3 - - - A2 - - -"}
-];
-const S={A:9,B:11,C:0,D:2,E:4,F:5,G:7};
-function parse(s){const o=[];for(const t of s.split(/\s+/)){if(t==="-"){if(o.length)o[o.length-1].n++;continue}
- if(t==="r"){o.push({m:null,n:1});continue}
- const m=/^([A-G])(#?)(\d)$/.exec(t);o.push({m:12*(+m[3]+1)+S[m[1]]+(m[2]?1:0),n:1})}return o}
-const LOOPS=4;
-let ctx,master,cur=-1,track=null,t0=0,dur=0,playing=false,tick;
 const $=id=>document.getElementById(id);
-const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const audio=$("audio"),hasil=$("hasil"),pesan=$("pesan");
+let daftar=[],cur=-1;
 
-function schedule(L){
- const step=60/L.bpm/2, mel=parse(L.mel), bas=parse(L.bas);
- const steps=Math.ceil(Math.max(mel.reduce((a,x)=>a+x.n,0),bas.reduce((a,x)=>a+x.n,0))/8)*8;
- const g=ctx.createGain();g.connect(master);
- const start=ctx.currentTime+0.08;
- const put=(list,wave,gain,oct)=>{for(let l=0;l<LOOPS;l++){let p=0;for(const x of list){
-  if(x.m!==null){const t=start+(l*steps+p)*step,d=x.n*step,o=ctx.createOscillator(),e=ctx.createGain();
-   o.type=wave;o.frequency.value=440*Math.pow(2,(x.m-69)/12);
-   e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(gain,t+0.02);
-   e.gain.exponentialRampToValueAtTime(0.0001,t+d*0.98);
-   o.connect(e);e.connect(g);o.start(t);o.stop(t+d);}
-  p+=x.n}}};
- put(mel,L.wave,0.22);put(bas,"sine",0.32);
- return {g,start,dur:steps*step*LOOPS};
-}
+$("form").onsubmit=async e=>{
+ e.preventDefault();
+ const q=$("q").value.trim();if(!q)return;
+ hasil.innerHTML="";pesan.textContent="Mencari...";
+ try{
+  const r=await fetch("https://itunes.apple.com/search?media=music&entity=song&limit=30&country=ID&term="+encodeURIComponent(q));
+  const d=await r.json();
+  daftar=d.results.filter(x=>x.previewUrl);
+  pesan.textContent=daftar.length?"":"Tidak ada hasil untuk “"+q+"”. Coba kata kunci lain.";
+  tampil();
+ }catch(err){
+  pesan.textContent="Gagal mengambil data. Cek koneksi internet lalu coba lagi.";
+ }
+};
 
-function load(i){
- if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=$("vol").value;master.connect(ctx.destination)}
- if(track){track.g.disconnect()}
- if(ctx.state==="suspended")ctx.resume();
- cur=i;const L=LAGU[i];track=schedule(L);t0=track.start;dur=track.dur;playing=true;
- $("judul").textContent=L.judul;$("info").textContent=L.info;$("t2").textContent=fmt(dur);
- document.querySelector(".player").style.setProperty("--c",L.c);$("disc").style.setProperty("--c",L.c);
- ui();clearInterval(tick);tick=setInterval(update,200);
+function tampil(){
+ hasil.innerHTML="";
+ daftar.forEach((s,i)=>{
+  const li=document.createElement("li");li.className="item"+(i===cur?" on":"");
+  const img=document.createElement("img");img.src=s.artworkUrl100;img.alt="";
+  const info=document.createElement("div");info.className="info";
+  const t=document.createElement("strong");t.textContent=s.trackName;
+  const a=document.createElement("span");a.textContent=s.artistName+" · "+s.collectionName;
+  info.append(t,a);
+  const aksi=document.createElement("div");aksi.className="aksi";
+  const play=document.createElement("button");play.textContent="▶ Putar";play.onclick=()=>putar(i);
+  const kata=encodeURIComponent(s.trackName+" "+s.artistName);
+  const yt=link("YouTube","https://www.youtube.com/results?search_query="+kata);
+  const sp=link("Spotify","https://open.spotify.com/search/"+kata);
+  aksi.append(play,yt,sp);
+  li.append(img,info,aksi);hasil.appendChild(li);
+ });
 }
-function update(){
- if(!track)return;const p=Math.max(0,ctx.currentTime-t0);
- $("isi").style.width=Math.min(100,p/dur*100)+"%";$("t1").textContent=fmt(Math.min(p,dur));
- if(playing&&p>=dur)go(1);
+function link(teks,href){const a=document.createElement("a");a.className="btn";a.textContent=teks;a.href=href;a.target="_blank";a.rel="noopener";return a}
+function putar(i){
+ cur=i;const s=daftar[i];
+ audio.src=s.previewUrl;audio.play();
+ $("now").textContent=s.trackName+" — "+s.artistName;
+ tampil();
 }
-function go(d){load((cur+d+LAGU.length)%LAGU.length)}
-function toggle(){
- if(cur<0)return load(0);
- if(playing){ctx.suspend();playing=false}else{ctx.resume();playing=true}ui();
-}
-function ui(){
- $("play").textContent=playing?"⏸":"▶";$("play").setAttribute("aria-label",playing?"Jeda":"Putar");
- $("disc").classList.toggle("on",playing);
- document.querySelectorAll(".lagu").forEach((b,i)=>b.setAttribute("aria-current",i===cur));
-}
-LAGU.forEach((L,i)=>{const li=document.createElement("li");
- li.innerHTML='<button class="lagu" style="--c:'+L.c+'"><span class="dot"></span><div><strong>'+L.judul+'</strong><span>'+L.info+'</span></div></button>';
- li.firstChild.onclick=()=>load(i);$("daftar").appendChild(li)});
-$("play").onclick=toggle;$("next").onclick=()=>go(1);$("prev").onclick=()=>go(-1);
-$("vol").oninput=e=>{if(master)master.gain.value=e.target.value};
+audio.onended=()=>{if(cur+1<daftar.length)putar(cur+1)};
 </script>
 </body>
 </html>
