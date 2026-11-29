@@ -2,94 +2,126 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cari Lagu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Ketuk Nada</title>
 <style>
-:root{--bg:#F1F4FA;--panel:#fff;--ink:#17233F;--mute:#5B6786;--line:#CBD5E8;--acc:#12857A}
-@media(prefers-color-scheme:dark){:root{--bg:#101A33;--panel:#1A2747;--ink:#EEF2FB;--mute:#9AA7C7;--line:#2E3D66;--acc:#3CC5B6}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:24px 16px 120px}
-h1{margin:0 0 16px}
-form{display:flex;gap:8px;margin-bottom:20px}
-input{flex:1;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:inherit;font-size:16px}
-button,.btn{padding:10px 14px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:inherit;font:inherit;cursor:pointer;text-decoration:none;font-size:14px}
-form button{background:var(--acc);color:#fff;border-color:var(--acc);font-size:16px}
-#hasil{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.item{display:flex;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px}
-.item.on{border-color:var(--acc)}
-.item img{width:64px;height:64px;border-radius:10px;flex:none;background:var(--line)}
-.info{flex:1;min-width:0}
-.info strong,.info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.info span{color:var(--mute);font-size:14px}
-.aksi{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-#pesan{color:var(--mute);text-align:center;padding:24px 0}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:2px solid var(--line);padding:10px 16px}
-.bar div{max-width:720px;margin:0 auto}
-.bar p{margin:0 0 6px;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-audio{width:100%}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:#101A33;color:#EEF2FB;font:16px/1.4 system-ui,sans-serif;padding:10px}
+h1{margin:0 0 10px;font-size:24px}
+canvas{background:#F4F7FD;border-radius:16px;border:3px solid #EEF2FB;touch-action:none;max-width:100%}
+p{color:#9AA7C7;font-size:14px;margin:10px 0 0;text-align:center}
 </style>
 </head>
 <body>
-<main>
- <h1>🎵 Cari Lagu</h1>
- <form id="form">
-  <input id="q" placeholder="Judul lagu atau nama artis..." autocomplete="off" required>
-  <button type="submit">Cari</button>
- </form>
- <div id="pesan">Ketik judul lagu atau artis, lalu tekan Cari.</div>
- <ul id="hasil"></ul>
-</main>
-<div class="bar"><div>
- <p id="now">Belum ada lagu diputar (preview 30 detik)</p>
- <audio id="audio" controls></audio>
-</div></div>
+<h1>🎹 Ketuk Nada</h1>
+<canvas id="cv"></canvas>
+<p>Ketuk tile hitam paling bawah. HP: sentuh layar. Keyboard: D F J K.</p>
 <script>
-const $=id=>document.getElementById(id);
-const audio=$("audio"),hasil=$("hasil"),pesan=$("pesan");
-let daftar=[],cur=-1;
+const cv=document.getElementById("cv"),g=cv.getContext("2d");
+const W=Math.min(innerWidth-20,400),H=Math.min(innerHeight-140,640);
+cv.width=W;cv.height=H;
+const cw=W/4,th=H/4;
+// Nada tiap ketukan benar (do do sol sol la la sol ...)
+const NADA=[261.6,261.6,392,392,440,440,392,349.2,349.2,329.6,329.6,293.7,293.7,261.6];
+let audio,rows=[],score=0,best=0,noteI=0,state="idle",miss=null,overAt=0,last=0;
+try{best=+localStorage.getItem("ketuknada")||0}catch(e){}
 
-$("form").onsubmit=async e=>{
- e.preventDefault();
- const q=$("q").value.trim();if(!q)return;
- hasil.innerHTML="";pesan.textContent="Mencari...";
- try{
-  const r=await fetch("https://itunes.apple.com/search?media=music&entity=song&limit=30&country=ID&term="+encodeURIComponent(q));
-  const d=await r.json();
-  daftar=d.results.filter(x=>x.previewUrl);
-  pesan.textContent=daftar.length?"":"Tidak ada hasil untuk “"+q+"”. Coba kata kunci lain.";
-  tampil();
- }catch(err){
-  pesan.textContent="Gagal mengambil data. Cek koneksi internet lalu coba lagi.";
- }
-};
+function bunyi(f){
+ if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==="suspended")audio.resume();
+ const o=audio.createOscillator(),a=audio.createGain(),t=audio.currentTime;
+ o.type="triangle";o.frequency.value=f;
+ a.gain.setValueAtTime(0.3,t);a.gain.exponentialRampToValueAtTime(0.001,t+0.4);
+ o.connect(a);a.connect(audio.destination);o.start(t);o.stop(t+0.4);
+}
+const acak=()=>Math.floor(Math.random()*4);
+function mulai(){
+ rows=[];for(let i=0;i<6;i++)rows.push({c:acak(),y:H-th*(i+2),hit:false});
+ score=0;noteI=0;miss=null;state="play";
+}
+function selesai(c,y){
+ state="over";miss={c,y};overAt=performance.now();bunyi(110);
+ if(score>best){best=score;try{localStorage.setItem("ketuknada",best)}catch(e){}}
+}
+function tap(c){
+ if(state==="idle"){mulai();return}
+ if(state==="over"){if(performance.now()-overAt>500)mulai();return}
+ const r=rows.find(x=>!x.hit);
+ if(r.c===c){r.hit=true;score++;bunyi(NADA[noteI++%NADA.length])}
+ else selesai(c,r.y);
+}
+cv.addEventListener("pointerdown",e=>{
+ const x=e.clientX-cv.getBoundingClientRect().left;
+ tap(Math.min(3,Math.max(0,Math.floor(x/(cv.getBoundingClientRect().width/4)))));
+});
+addEventListener("keydown",e=>{const i="dfjk".indexOf(e.key.toLowerCase());if(i>=0&&!e.repeat)tap(i)});
 
-function tampil(){
- hasil.innerHTML="";
- daftar.forEach((s,i)=>{
-  const li=document.createElement("li");li.className="item"+(i===cur?" on":"");
-  const img=document.createElement("img");img.src=s.artworkUrl100;img.alt="";
-  const info=document.createElement("div");info.className="info";
-  const t=document.createElement("strong");t.textContent=s.trackName;
-  const a=document.createElement("span");a.textContent=s.artistName+" · "+s.collectionName;
-  info.append(t,a);
-  const aksi=document.createElement("div");aksi.className="aksi";
-  const play=document.createElement("button");play.textContent="▶ Putar";play.onclick=()=>putar(i);
-  const kata=encodeURIComponent(s.trackName+" "+s.artistName);
-  const yt=link("YouTube","https://www.youtube.com/results?search_query="+kata);
-  const sp=link("Spotify","https://open.spotify.com/search/"+kata);
-  aksi.append(play,yt,sp);
-  li.append(img,info,aksi);hasil.appendChild(li);
- });
+function loop(t){
+ const dt=Math.min((t-last)/1000,0.05);last=t;
+ if(state==="play"){
+  const v=th*(2+Math.min(score,100)*0.04);
+  rows.forEach(r=>r.y+=v*dt);<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Ketuk Nada</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:#101A33;color:#EEF2FB;font:16px/1.4 system-ui,sans-serif;padding:10px}
+h1{margin:0 0 10px;font-size:24px}
+canvas{background:#F4F7FD;border-radius:16px;border:3px solid #EEF2FB;touch-action:none;max-width:100%}
+p{color:#9AA7C7;font-size:14px;margin:10px 0 0;text-align:center}
+</style>
+</head>
+<body>
+<h1>🎹 Ketuk Nada</h1>
+<canvas id="cv"></canvas>
+<p>Ketuk tile hitam paling bawah. HP: sentuh layar. Keyboard: D F J K.</p>
+<script>
+const cv=document.getElementById("cv"),g=cv.getContext("2d");
+const W=Math.min(innerWidth-20,400),H=Math.min(innerHeight-140,640);
+cv.width=W;cv.height=H;
+const cw=W/4,th=H/4;
+// Nada tiap ketukan benar (do do sol sol la la sol ...)
+const NADA=[261.6,261.6,392,392,440,440,392,349.2,349.2,329.6,329.6,293.7,293.7,261.6];
+let audio,rows=[],score=0,best=0,noteI=0,state="idle",miss=null,overAt=0,last=0;
+try{best=+localStorage.getItem("ketuknada")||0}catch(e){}
+
+function bunyi(f){
+ if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==="suspended")audio.resume();
+ const o=audio.createOscillator(),a=audio.createGain(),t=audio.currentTime;
+ o.type="triangle";o.frequency.value=f;
+ a.gain.setValueAtTime(0.3,t);a.gain.exponentialRampToValueAtTime(0.001,t+0.4);
+ o.connect(a);a.connect(audio.destination);o.start(t);o.stop(t+0.4);
 }
-function link(teks,href){const a=document.createElement("a");a.className="btn";a.textContent=teks;a.href=href;a.target="_blank";a.rel="noopener";return a}
-function putar(i){
- cur=i;const s=daftar[i];
- audio.src=s.previewUrl;audio.play();
- $("now").textContent=s.trackName+" — "+s.artistName;
- tampil();
+const acak=()=>Math.floor(Math.random()*4);
+function mulai(){
+ rows=[];for(let i=0;i<6;i++)rows.push({c:acak(),y:H-th*(i+2),hit:false});
+ score=0;noteI=0;miss=null;state="play";
 }
-audio.onended=()=>{if(cur+1<daftar.length)putar(cur+1)};
-</script>
-</body>
-</html>
+function selesai(c,y){
+ state="over";miss={c,y};overAt=performance.now();bunyi(110);
+ if(score>best){best=score;try{localStorage.setItem("ketuknada",best)}catch(e){}}
+}
+function tap(c){
+ if(state==="idle"){mulai();return}
+ if(state==="over"){if(performance.now()-overAt>500)mulai();return}
+ const r=rows.find(x=>!x.hit);
+ if(r.c===c){r.hit=true;score++;bunyi(NADA[noteI++%NADA.length])}
+ else selesai(c,r.y);
+}
+cv.addEventListener("pointerdown",e=>{
+ const x=e.clientX-cv.getBoundingClientRect().left;
+ tap(Math.min(3,Math.max(0,Math.floor(x/(cv.getBoundingClientRect().width/4)))));
+});
+addEventListener("keydown",e=>{const i="dfjk".indexOf(e.key.toLowerCase());if(i>=0&&!e.repeat)tap(i)});
+
+function loop(t){
+ const dt=Math.min((t-last)/1000,0.05);last=t;
+ if(state==="play"){
+  const v=th*(2+Math.min(score,100)*0.04);
+  rows.forEach(r=>r.y+=v*dt);
